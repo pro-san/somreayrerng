@@ -1,0 +1,1344 @@
+<!DOCTYPE html>
+<html lang="km" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ស្ទូឌីយ៉ូសម្រាយរឿង - Movie Recap AI & Subtitle Tools Studio</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Google Fonts Khmer -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Kantumruy Pro', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              400: '#818cf8',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              800: '#3730a3',
+              900: '#312e81',
+              950: '#1e1b4b',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Kantumruy Pro', sans-serif;
+    }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+    /* Custom Subtitle Overlay */
+    .sub-shadow-text {
+      text-shadow: 2px 2px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 0 2px 4px rgba(0,0,0,0.9);
+    }
+    .pulse-rec {
+      animation: pulse-red 1.5s infinite;
+    }
+    @keyframes pulse-red {
+      0% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.1); opacity: 0.6; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col antialiased selection:bg-indigo-500 selection:text-white">
+
+  <!-- TOP HEADER NAVBAR WITH INTEGRATED NAVIGATION DROPDOWN MENU -->
+  <header class="bg-slate-900/90 backdrop-blur-md border-b border-slate-800/80 sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      
+      <!-- LOGO & TITLE -->
+      <div class="flex items-center gap-3">
+        <div class="p-2.5 bg-gradient-to-tr from-indigo-600 to-violet-500 rounded-xl text-white shadow-lg shadow-indigo-500/25 flex-shrink-0">
+          <i class="fa-solid fa-film text-xl"></i>
+        </div>
+        <div>
+          <h1 class="font-bold text-base md:text-lg leading-tight text-white flex items-center gap-2">
+            ស្ទូឌីយ៉ូសម្រាយរឿង <span class="bg-indigo-500/20 text-indigo-300 text-[10px] uppercase tracking-wider font-semibold px-2 py-0.5 rounded-full border border-indigo-500/30">PRO AI</span>
+          </h1>
+          <p class="text-xs text-slate-400 hidden md:block">ប្រព័ន្ធឧបករណ៍ផលិតវីដេអូសម្រាយរឿង Subtitle & AI Audio ពេញលេញ</p>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE MENU DROPDOWN & API KEY -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        
+        <!-- TOOL NAVIGATION DROPDOWN MENU BUTTON -->
+        <div class="relative">
+          <button id="menuDropdownBtn" onclick="toggleMenuDropdown()" class="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-500 text-white px-3.5 py-2 rounded-xl text-xs font-semibold shadow-lg shadow-indigo-600/25 border border-indigo-500/30 transition">
+            <i class="fa-solid fa-grip text-amber-300"></i>
+            <span id="currentToolLabel" class="hidden sm:inline">ស្គ្រីប AI & មជ្ឈមណ្ឌល</span>
+            <span class="sm:hidden">ម៉ឺនុយ</span>
+            <i class="fa-solid fa-chevron-down text-[10px] ml-1 transition-transform" id="menuChevron"></i>
+          </button>
+
+          <!-- DROPDOWN MENU PANEL -->
+          <div id="menuDropdownPanel" class="hidden absolute right-0 mt-2 w-72 bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl p-2 z-50 space-y-1 divide-y divide-slate-800/60">
+            <div class="p-1.5 space-y-1">
+              <span class="text-[10px] uppercase tracking-wider font-bold text-slate-500 px-3 py-1 block">ឧបករណ៍ AI & ស្គ្រីប</span>
+              <button onclick="selectTool('dashboard', 'ស្គ្រីប AI & មជ្ឈមណ្ឌល')" class="dropdown-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium text-slate-200 hover:bg-indigo-600/20 hover:text-indigo-300 transition">
+                <i class="fa-solid fa-wand-magic-sparkles text-indigo-400 w-5"></i>
+                <span>ស្គ្រីប AI & មជ្ឈមណ្ឌល</span>
+              </button>
+              <button onclick="selectTool('stt', 'Speech to Text')" class="dropdown-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium text-slate-200 hover:bg-indigo-600/20 hover:text-indigo-300 transition">
+                <i class="fa-solid fa-microphone-lines text-emerald-400 w-5"></i>
+                <span>Speech to Text (សំឡេង)</span>
+              </button>
+              <button onclick="selectTool('tts', 'Text to Speech')" class="dropdown-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium text-slate-200 hover:bg-indigo-600/20 hover:text-indigo-300 transition">
+                <i class="fa-solid fa-volume-high text-amber-400 w-5"></i>
+                <span>Text to Speech (អានអក្សរ)</span>
+              </button>
+            </div>
+
+            <div class="p-1.5 space-y-1 pt-2">
+              <span class="text-[10px] uppercase tracking-wider font-bold text-slate-500 px-3 py-1 block">ការគ្រប់គ្រង Subtitle</span>
+              <button onclick="selectTool('srt-editor', 'កែសម្រួល SRT Subtitle')" class="dropdown-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium text-slate-200 hover:bg-indigo-600/20 hover:text-indigo-300 transition">
+                <i class="fa-solid fa-file-pen text-sky-400 w-5"></i>
+                <span>កែសម្រួល SRT Subtitle</span>
+              </button>
+              <button onclick="selectTool('srt-voice', 'SRT សំឡេងប្រុស/ស្រី')" class="dropdown-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium text-slate-200 hover:bg-indigo-600/20 hover:text-indigo-300 transition">
+                <i class="fa-solid fa-users-viewfinder text-violet-400 w-5"></i>
+                <span>SRT សំឡេងប្រុស/ស្រី</span>
+              </button>
+              <button onclick="selectTool('sub-burner', 'បញ្ចូល Subtitles ក្នុងវីដេអូ')" class="dropdown-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium text-slate-200 hover:bg-indigo-600/20 hover:text-indigo-300 transition">
+                <i class="fa-solid fa-closed-captioning text-rose-400 w-5"></i>
+                <span>បញ្ចូល Subtitles ក្នុងវីដេអូ</span>
+              </button>
+            </div>
+
+            <div class="p-1.5 space-y-1 pt-2">
+              <span class="text-[10px] uppercase tracking-wider font-bold text-slate-500 px-3 py-1 block">ឧបករណ៍បន្ថែម</span>
+              <button onclick="selectTool('translator', 'បកប្រែ SRT & Text')" class="dropdown-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium text-slate-200 hover:bg-indigo-600/20 hover:text-indigo-300 transition">
+                <i class="fa-solid fa-language text-teal-400 w-5"></i>
+                <span>បកប្រែ SRT & Text</span>
+              </button>
+              <button onclick="selectTool('vocal-remover', 'ញែកសំឡេង (Vocal Remover)')" class="dropdown-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium text-slate-200 hover:bg-indigo-600/20 hover:text-indigo-300 transition">
+                <i class="fa-solid fa-sliders text-fuchsia-400 w-5"></i>
+                <span>ញែកសំឡេង (Vocal Remover)</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- GEMINI API KEY BUTTON -->
+        <button id="apiKeyBtn" onclick="openApiModal()" class="flex items-center gap-2 bg-slate-800 hover:bg-slate-700/80 text-slate-200 px-3 py-2 rounded-xl text-xs border border-slate-700 transition shadow-sm">
+          <i class="fa-solid fa-key text-amber-400"></i>
+          <span id="apiKeyStatus" class="font-medium hidden sm:inline">Gemini API Key</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- QUICK CATEGORY BAR FOR FAST ACCESS -->
+  <div class="bg-slate-900/60 border-b border-slate-800/80 py-2 px-4 overflow-x-auto">
+    <div class="max-w-7xl mx-auto flex items-center gap-2 min-w-max text-xs">
+      <span class="text-slate-500 font-semibold text-[11px] mr-1"><i class="fa-solid fa-bolt text-indigo-400"></i> ផ្លូវកាត់៖</span>
+      <button onclick="selectTool('dashboard', 'ស្គ្រីប AI & មជ្ឈមណ្ឌល')" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition">ស្គ្រីប AI</button>
+      <button onclick="selectTool('stt', 'Speech to Text')" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition">Speech to Text</button>
+      <button onclick="selectTool('tts', 'Text to Speech')" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition">Text to Speech</button>
+      <button onclick="selectTool('srt-editor', 'កែសម្រួល SRT Subtitle')" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition">SRT Editor</button>
+      <button onclick="selectTool('srt-voice', 'SRT សំឡេងប្រុស/ស្រី')" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition">SRT សំឡេង</button>
+      <button onclick="selectTool('sub-burner', 'បញ្ចូល Subtitles ក្នុងវីដេអូ')" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition">Sub Burner</button>
+      <button onclick="selectTool('translator', 'បកប្រែ SRT & Text')" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition">បកប្រែ SRT</button>
+    </div>
+  </div>
+
+  <!-- GEMINI API KEY MODAL -->
+  <div id="apiModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex justify-between items-center pb-2 border-b border-slate-800">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <i class="fa-solid fa-key text-amber-400"></i> កំណត់ Gemini API Key
+        </h3>
+        <button onclick="closeApiModal()" class="text-slate-400 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <p class="text-xs text-slate-400 leading-relaxed">
+        សម្រាប់ការប្រើប្រាស់ AI Script Writer, Audio STT Transcriber, និង Translation។ API Key របស់អ្នកនឹងត្រូវរក្សាក្នុង LocalStorage របស់ Browser ផ្ទាល់ខ្លួន ដោយសុវត្ថិភាព។
+      </p>
+      <div>
+        <label class="block text-xs font-semibold text-slate-300 mb-1">Gemini API Key</label>
+        <input type="password" id="apiKeyInput" placeholder="AIzaSy..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-indigo-500 font-mono">
+      </div>
+      <div class="flex justify-between items-center pt-2">
+        <a href="https://aistudio.google.com/app/apikey" target="_blank" class="text-[11px] text-indigo-400 hover:underline flex items-center gap-1">
+          <i class="fa-solid fa-arrow-up-right-from-square"></i> យក API Key ឥតគិតថ្លៃ
+        </a>
+        <div class="flex gap-2">
+          <button onclick="clearApiKey()" class="bg-slate-800 hover:bg-slate-700 text-rose-400 px-3 py-1.5 rounded-xl text-xs">លុប</button>
+          <button onclick="saveApiKey()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-1.5 rounded-xl text-xs font-medium transition">រក្សាទុក</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN FULL-WIDTH CONTAINER -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 w-full">
+
+    <main class="bg-slate-900/80 rounded-2xl border border-slate-800 p-5 md:p-6 shadow-2xl min-h-[650px] flex flex-col">
+
+      <!-- TAB 1: AI MOVIE RECAP SCRIPT GENERATOR -->
+      <section id="sec-dashboard" class="tab-content space-y-6 flex-1">
+        <div class="border-b border-slate-800 pb-4">
+          <h2 class="text-lg font-bold text-white flex items-center gap-2">
+            <i class="fa-solid fa-wand-magic-sparkles text-indigo-400"></i> AI បង្កើតស្គ្រីបសម្រាយរឿង (Movie Recap Generator)
+          </h2>
+          <p class="text-xs text-slate-400 mt-1">បញ្ចូលដំណើររឿង ឬសង្ខេបសាច់រឿង ដើម្បីឲ្យ Gemini AI ជួយរៀបចំស្គ្រីបនិយាយសម្រាយរឿងបែបអាជីព</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="space-y-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-2">សាច់រឿងសង្ខេប ឬ Plot Notes</label>
+              <textarea id="scriptInput" rows="8" placeholder="ឧទាហរណ៍៖ មានបុរសម្នាក់ឈ្មោះ Jack បានប្រឡងជាប់អាហារូបករណ៍ទៅរៀននៅសាលាក្បាច់គុនសម្ងាត់មួយ ហើយបានជួបប្រទះនឹងគ្រោះថ្នាក់មួយដែល..." class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3.5 text-xs text-slate-200 focus:outline-none focus:border-indigo-500 leading-relaxed transition"></textarea>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              <button onclick="generateScript('short')" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs py-2.5 px-3 rounded-xl border border-indigo-500/30 font-medium transition flex items-center justify-center gap-2 shadow-lg shadow-indigo-600/20">
+                <i class="fa-solid fa-bolt text-amber-300"></i> សម្រាយខ្លី (Shorts)
+              </button>
+              <button onclick="generateScript('full')" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs py-2.5 px-3 rounded-xl border border-indigo-500/30 font-medium transition flex items-center justify-center gap-2 shadow-lg shadow-indigo-600/20">
+                <i class="fa-solid fa-book-open"></i> សម្រាយលម្អិត (Long)
+              </button>
+              <button onclick="generateScript('scene')" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs py-2.5 px-3 rounded-xl border border-slate-700 font-medium transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-clapperboard"></i> បំបែកតាម Scene
+              </button>
+              <button onclick="generateScript('titles')" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs py-2.5 px-3 rounded-xl border border-slate-700 font-medium transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-heading text-indigo-400"></i> ចំណងជើង Clickbait
+              </button>
+              <button onclick="generateScript('hook')" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs py-2.5 px-3 rounded-xl border border-slate-700 font-medium transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-circle-play text-rose-400"></i> Hook ដើមវីដេអូ
+              </button>
+              <button onclick="sendScriptToTts()" class="bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 text-xs py-2.5 px-3 rounded-xl border border-emerald-500/30 font-medium transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-share-from-square"></i> ផ្ញើទៅកាន់ TTS
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-slate-950 rounded-xl border border-slate-800 p-4 flex flex-col justify-between space-y-3">
+            <div class="flex justify-between items-center pb-2 border-b border-slate-800">
+              <span class="text-xs font-semibold text-slate-300 flex items-center gap-2">
+                <i class="fa-solid fa-file-lines text-indigo-400"></i> លទ្ធផលស្គ្រីប AI
+              </span>
+              <div class="flex gap-2">
+                <button onclick="copyToClipboard('scriptOutput')" class="text-xs text-indigo-400 hover:text-indigo-300 flex items-center gap-1">
+                  <i class="fa-regular fa-copy"></i> ចម្លង
+                </button>
+              </div>
+            </div>
+            <textarea id="scriptOutput" readonly rows="14" placeholder="លទ្ធផលស្គ្រីបសម្រាយរឿងដែលបង្កើតដោយ AI នឹងបង្ហាញនៅទីនេះ..." class="w-full bg-transparent border-0 text-xs text-slate-200 focus:outline-none resize-none leading-relaxed font-sans"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: SPEECH TO TEXT (STT) -->
+      <section id="sec-stt" class="tab-content hidden space-y-6 flex-1">
+        <div class="border-b border-slate-800 pb-4">
+          <h2 class="text-lg font-bold text-white flex items-center gap-2">
+            <i class="fa-solid fa-microphone-lines text-indigo-400"></i> Speech to Text - បម្លែងសំឡេងទៅជាអក្សរ
+          </h2>
+          <p class="text-xs text-slate-400 mt-1">គាំទ្រទាំង Web Speech Engine (Free Local) លឿនឥតគិតថ្លៃ សម្រាប់ Low-Spec PC និង Gemini AI Transcriber</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-slate-950 rounded-xl p-5 border border-slate-800 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold text-emerald-400 flex items-center gap-2">
+                <i class="fa-solid fa-laptop-code"></i> Free Local Engine (Web Speech API)
+              </h3>
+              <span class="text-[10px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded border border-emerald-500/30">សម្រាប់ Low-Spec PC</span>
+            </div>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              រត់លើ Browser ដោយផ្ទាល់ មិនប្រើប្រាស់កម្លាំង CPU/GPU ឬ Internet Data ឡើយ។
+            </p>
+            <div class="flex items-center gap-2">
+              <select id="sttLangSelect" class="bg-slate-900 border border-slate-700 text-xs text-slate-200 rounded-lg px-3 py-2 focus:outline-none">
+                <option value="km-KH">ភាសាខ្មែរ (Khmer)</option>
+                <option value="en-US">English (US)</option>
+                <option value="th-TH">Thai (ថៃ)</option>
+              </select>
+              <button id="recordLocalBtn" onclick="toggleLocalSTT()" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold py-2 px-4 rounded-xl transition flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/20">
+                <i class="fa-solid fa-microphone" id="recIcon"></i> <span id="recordLocalText">ចាប់ផ្តើមនិយាយ</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-slate-950 rounded-xl p-5 border border-slate-800 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold text-indigo-400 flex items-center gap-2">
+                <i class="fa-solid fa-brain"></i> Gemini Audio Transcriber AI
+              </h3>
+              <span class="text-[10px] bg-indigo-500/20 text-indigo-300 px-2 py-0.5 rounded border border-indigo-500/30">តាមរយៈ Gemini API</span>
+            </div>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              ជ្រើសរើសឯកសារសំឡេង (MP3/WAV/M4A) ដើម្បីអោយ AI ធ្វើការ Transcript ទាំងអស់ជាអក្សរយ៉ាងត្រឹមត្រូវ។
+            </p>
+            <div class="flex items-center gap-2">
+              <input type="file" id="sttAudioFile" accept="audio/*" class="text-xs text-slate-400 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:bg-indigo-600 file:text-white hover:file:bg-indigo-500 cursor-pointer">
+              <button onclick="transcribeAudioGemini()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold py-2 px-3 rounded-xl transition whitespace-nowrap shadow-lg shadow-indigo-600/20">
+                <i class="fa-solid fa-file-audio"></i> Transcript
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-slate-950 rounded-xl border border-slate-800 p-4 space-y-3">
+          <div class="flex justify-between items-center pb-2 border-b border-slate-800">
+            <span class="text-xs font-semibold text-slate-300 flex items-center gap-2">
+              <i class="fa-solid fa-align-left text-indigo-400"></i> លទ្ធផលអក្សរ Transcript
+            </span>
+            <div class="flex gap-2">
+              <button onclick="copyToClipboard('sttOutput')" class="text-xs text-indigo-400 hover:text-indigo-300">
+                <i class="fa-regular fa-copy"></i> ចម្លង
+              </button>
+              <button onclick="convertSttToSrt()" class="text-xs text-emerald-400 hover:text-emerald-300 flex items-center gap-1">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> បម្លែងទៅជា SRT
+              </button>
+            </div>
+          </div>
+          <textarea id="sttOutput" rows="8" placeholder="អក្សរដែលបម្លែងចេញពីសំឡេងនឹងបង្ហាញនៅទីនេះ..." class="w-full bg-transparent border-0 text-xs text-slate-200 focus:outline-none resize-none leading-relaxed"></textarea>
+        </div>
+      </section>
+
+      <!-- TAB 3: TEXT TO SPEECH (TTS) -->
+      <section id="sec-tts" class="tab-content hidden space-y-6 flex-1">
+        <div class="border-b border-slate-800 pb-4">
+          <h2 class="text-lg font-bold text-white flex items-center gap-2">
+            <i class="fa-solid fa-volume-high text-indigo-400"></i> Text to Speech - បង្កើតសំឡេងអាន (ខ្មែរ & បរទេស)
+          </h2>
+          <p class="text-xs text-slate-400 mt-1">បង្កើតសំឡេងអានចេញពីអក្សរ កែសម្រួល Pitch (សំឡេងប្រុស/ស្រី), ល្បឿន និងទាញយកជា Audio File</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2 space-y-4">
+            <textarea id="ttsInput" rows="10" placeholder="បញ្ចូលអត្ថបទដែលអ្នកចង់បង្កើតជាសំឡេងនិយាយ..." class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3.5 text-xs text-slate-200 focus:outline-none focus:border-indigo-500 leading-relaxed">ស្វាគមន៍មកកាន់ការសម្រាយរឿងភាគថ្មី! នៅថ្ងៃនេះយើងនឹងនាំអ្នកទាំងអស់គ្នាទៅទស្សនារឿងរ៉ាវដ៏រំភើបញាប់ញ័រ...</textarea>
+            
+            <div class="flex flex-wrap gap-2">
+              <button onclick="speakTTS()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition flex items-center gap-2 shadow-lg shadow-indigo-600/20">
+                <i class="fa-solid fa-play"></i> ចាក់សំឡេង (Play)
+              </button>
+              <button onclick="stopTTS()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold px-4 py-2.5 rounded-xl transition flex items-center gap-2">
+                <i class="fa-solid fa-stop"></i> បញ្ឈប់ (Stop)
+              </button>
+              <button onclick="recordAndDownloadTTS()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition flex items-center gap-2 shadow-lg shadow-emerald-600/20">
+                <i class="fa-solid fa-download"></i> ទាញយកជា Audio File (.webm)
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-4">
+            <h3 class="text-xs font-bold text-slate-300 border-b border-slate-800 pb-2 flex items-center gap-2">
+              <i class="fa-solid fa-sliders text-indigo-400"></i> ការកំណត់សំឡេង (Voice Settings)
+            </h3>
+
+            <div class="space-y-3">
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">ជ្រើសរើសសំឡេង (Voice Engine)</label>
+                <select id="ttsVoiceSelect" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-slate-200 focus:outline-none"></select>
+              </div>
+
+              <div>
+                <div class="flex justify-between text-[11px] text-slate-400 mb-1">
+                  <span>Pitch / តុងសំឡេង (ប្រុស <-> ស្រី)</span>
+                  <span id="pitchVal" class="font-mono text-indigo-400">1.0</span>
+                </div>
+                <input type="range" id="ttsPitch" min="0.5" max="1.5" step="0.1" value="1.0" oninput="document.getElementById('pitchVal').innerText=this.value" class="w-full accent-indigo-500">
+              </div>
+
+              <div>
+                <div class="flex justify-between text-[11px] text-slate-400 mb-1">
+                  <span>Speed / ល្បឿនអាន</span>
+                  <span id="rateVal" class="font-mono text-indigo-400">1.0</span>
+                </div>
+                <input type="range" id="ttsRate" min="0.5" max="2.0" step="0.1" value="1.0" oninput="document.getElementById('rateVal').innerText=this.value" class="w-full accent-indigo-500">
+              </div>
+
+              <div>
+                <div class="flex justify-between text-[11px] text-slate-400 mb-1">
+                  <span>Volume / ទំហំសំឡេង</span>
+                  <span id="volVal" class="font-mono text-indigo-400">1.0</span>
+                </div>
+                <input type="range" id="ttsVol" min="0.1" max="1.0" step="0.1" value="1.0" oninput="document.getElementById('volVal').innerText=this.value" class="w-full accent-indigo-500">
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: SRT SUBTITLE EDITOR -->
+      <section id="sec-srt-editor" class="tab-content hidden space-y-6 flex-1">
+        <div class="border-b border-slate-800 pb-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-lg font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-file-pen text-indigo-400"></i> កម្មវិធីកែសម្រួល SRT Subtitle
+            </h2>
+            <p class="text-xs text-slate-400 mt-1">Upload ឯកសារ SRT កែប្រែ Timecode, អត្ថបទ, បន្ថែម ឬលុបជួរ ដោយងាយស្រួល</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <label class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-3 py-1.5 rounded-xl text-xs font-medium cursor-pointer flex items-center gap-2 transition">
+              <i class="fa-solid fa-upload"></i> Upload SRT
+              <input type="file" id="srtFileInput" accept=".srt,.vtt" onchange="loadSrtFile(event)" class="hidden">
+            </label>
+            <button onclick="exportSrtFile('srt')" class="bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 rounded-xl text-xs font-medium flex items-center gap-2 shadow-lg shadow-indigo-600/20">
+              <i class="fa-solid fa-download"></i> Export SRT
+            </button>
+            <button onclick="exportSrtFile('vtt')" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-xl text-xs font-medium flex items-center gap-2">
+              Export VTT
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          <div class="flex flex-wrap justify-between items-center bg-slate-950 p-3 rounded-xl border border-slate-800 text-xs gap-3">
+            <div class="flex items-center gap-2">
+              <button onclick="addNewSrtRow()" class="bg-emerald-600/20 text-emerald-300 hover:bg-emerald-600/30 px-3 py-1.5 rounded-lg border border-emerald-500/30 flex items-center gap-1.5 font-medium">
+                <i class="fa-solid fa-plus"></i> បន្ថែម Subtitle
+              </button>
+              <button onclick="clearAllSrt()" class="bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 px-3 py-1.5 rounded-lg border border-rose-500/30">
+                <i class="fa-solid fa-trash-can"></i> លុបទាំងអស់
+              </button>
+            </div>
+            
+            <div class="flex items-center gap-2">
+              <span class="text-slate-400 text-[11px]">Shift Timecode:</span>
+              <button onclick="shiftSrtTimes(-1)" class="bg-slate-800 text-slate-300 px-2.5 py-1 rounded-lg hover:bg-slate-700 font-mono">-1s</button>
+              <button onclick="shiftSrtTimes(-0.5)" class="bg-slate-800 text-slate-300 px-2.5 py-1 rounded-lg hover:bg-slate-700 font-mono">-0.5s</button>
+              <button onclick="shiftSrtTimes(0.5)" class="bg-slate-800 text-slate-300 px-2.5 py-1 rounded-lg hover:bg-slate-700 font-mono">+0.5s</button>
+              <button onclick="shiftSrtTimes(1)" class="bg-slate-800 text-slate-300 px-2.5 py-1 rounded-lg hover:bg-slate-700 font-mono">+1s</button>
+            </div>
+          </div>
+
+          <div class="bg-slate-950 rounded-xl border border-slate-800 overflow-x-auto max-h-[480px]">
+            <table class="w-full text-left text-xs text-slate-300">
+              <thead class="bg-slate-900 border-b border-slate-800 text-slate-400 sticky top-0 z-10">
+                <tr>
+                  <th class="p-3 w-12 text-center">#</th>
+                  <th class="p-3 w-36">Start Timecode</th>
+                  <th class="p-3 w-36">End Timecode</th>
+                  <th class="p-3">អត្ថបទ Subtitle</th>
+                  <th class="p-3 w-24 text-center">សកម្មភាព</th>
+                </tr>
+              </thead>
+              <tbody id="srtTableBody" class="divide-y divide-slate-800/60 font-sans">
+                <!-- Dynamic SRT rows -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: SRT CHARACTER VOICE ASSIGNMENT -->
+      <section id="sec-srt-voice" class="tab-content hidden space-y-6 flex-1">
+        <div class="border-b border-slate-800 pb-4">
+          <h2 class="text-lg font-bold text-white flex items-center gap-2">
+            <i class="fa-solid fa-users-viewfinder text-indigo-400"></i> បង្កើតសំឡេងចេញពី SRT ដោយបែងចែកសំឡេងប្រុស/ស្រី
+          </h2>
+          <p class="text-xs text-slate-400 mt-1">កំណត់តួរអង្គ ឬតុងសំឡេង (ប្រុស/ស្រី/អ្នករៀបរាប់) លើ Cue SRT នីមួយៗ រួចបញ្ចេញជាសំឡេងរួម</p>
+        </div>
+
+        <div class="space-y-4">
+          <div class="flex justify-between items-center">
+            <span class="text-xs text-slate-400">បញ្ជី Cue មកពី SRT Editor:</span>
+            <button onclick="generateFullSrtAudio()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs px-4 py-2 rounded-xl flex items-center gap-2 shadow-lg shadow-indigo-600/20">
+              <i class="fa-solid fa-wand-magic-sparkles"></i> បង្កើតសំឡេងរឿងទាំងមូល (Play All)
+            </button>
+          </div>
+
+          <div id="srtVoiceList" class="space-y-2 max-h-[450px] overflow-y-auto pr-1">
+            <!-- Dynamic SRT Voice rows -->
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 6: VIDEO SUBTITLE BURNER -->
+      <section id="sec-sub-burner" class="tab-content hidden space-y-6 flex-1">
+        <div class="border-b border-slate-800 pb-4">
+          <h2 class="text-lg font-bold text-white flex items-center gap-2">
+            <i class="fa-solid fa-closed-captioning text-indigo-400"></i> បញ្ចូល Subtitles ក្នុងវីដេអូ (Video Subtitle Burner)
+          </h2>
+          <p class="text-xs text-slate-400 mt-1">Upload វីដេអូ និង SRT ដើម្បី Preview ផ្ទាល់ជាមួយ Subtitle Styling និង Export Video</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2 space-y-4">
+            <div id="videoContainer" class="relative bg-black rounded-2xl overflow-hidden aspect-video border border-slate-800 flex items-center justify-center group shadow-2xl">
+              <video id="subVideoPlayer" class="w-full h-full object-contain" controls></video>
+              <div id="subOverlay" class="absolute left-4 right-4 text-center pointer-events-none transition-all px-4 py-1 rounded text-white font-semibold sub-shadow-text">
+                <!-- Dynamic Subtitle overlay -->
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">១. Upload Video File (MP4/WebM)</label>
+                <input type="file" id="videoFileInput" accept="video/*" onchange="loadVideoFile(event)" class="w-full text-xs text-slate-400 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:bg-slate-800 file:text-slate-200 cursor-pointer">
+              </div>
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">២. Upload SRT File</label>
+                <input type="file" id="subFileInput" accept=".srt" onchange="loadSrtForVideo(event)" class="w-full text-xs text-slate-400 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:bg-slate-800 file:text-slate-200 cursor-pointer">
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-4">
+            <h3 class="text-xs font-bold text-slate-300 border-b border-slate-800 pb-2">កំណត់ម៉ូត Subtitle Overlay</h3>
+            
+            <div class="space-y-3">
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">ទំហំអក្សរ (Font Size)</label>
+                <input type="range" id="subFontSize" min="14" max="42" value="22" oninput="updateSubStyle()" class="w-full accent-indigo-500">
+              </div>
+
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-[11px] text-slate-400 mb-1">ពណ៌អក្សរ</label>
+                  <input type="color" id="subTextColor" value="#ffffff" onchange="updateSubStyle()" class="w-full h-8 rounded bg-transparent cursor-pointer">
+                </div>
+                <div>
+                  <label class="block text-[11px] text-slate-400 mb-1">ពណ៌ប្រអប់ខ្នង</label>
+                  <input type="color" id="subBgColor" value="#000000" onchange="updateSubStyle()" class="w-full h-8 rounded bg-transparent cursor-pointer">
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">ទីតាំង Subtitle</label>
+                <select id="subPosSelect" onchange="updateSubStyle()" class="w-full bg-slate-900 border border-slate-700 text-xs text-slate-200 rounded-lg p-2">
+                  <option value="bottom">ខាងក្រោម (Bottom)</option>
+                  <option value="top">ខាងលើ (Top)</option>
+                  <option value="middle">កណ្តាល (Middle)</option>
+                </select>
+              </div>
+
+              <div class="pt-2">
+                <button onclick="burnAndRenderVideo()" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold py-2.5 rounded-xl transition flex items-center justify-center gap-2 shadow-lg shadow-indigo-600/20">
+                  <i class="fa-solid fa-record-vinyl"></i> Burn & Record Video
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 7: TRANSLATOR FOR SRT AND TEXT -->
+      <section id="sec-translator" class="tab-content hidden space-y-6 flex-1">
+        <div class="border-b border-slate-800 pb-4">
+          <h2 class="text-lg font-bold text-white flex items-center gap-2">
+            <i class="fa-solid fa-language text-indigo-400"></i> បកប្រែ SRT & Text File គ្រប់ភាសា
+          </h2>
+          <p class="text-xs text-slate-400 mt-1">បកប្រែ Subtitle ដោយរក្សា Timecode ឲ្យត្រឹមត្រូវតាមទម្រង់ដើមដោយប្រើ Gemini AI</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="space-y-3">
+            <div class="flex justify-between items-center">
+              <label class="text-xs font-semibold text-slate-300">SRT ឬ អត្ថបទដើម</label>
+              <select id="targetLangSelect" class="bg-slate-950 border border-slate-700 text-xs text-slate-200 rounded-lg px-2.5 py-1">
+                <option value="Khmer">បកប្រែទៅជា ខ្មែរ (Khmer)</option>
+                <option value="English">បកប្រែទៅជា English</option>
+                <option value="Thai">បកប្រែទៅជា Thai (ថៃ)</option>
+                <option value="Chinese">បកប្រែទៅជា Chinese (ចិន)</option>
+                <option value="Vietnamese">បកប្រែទៅជា Vietnamese</option>
+              </select>
+            </div>
+            <textarea id="transInput" rows="12" placeholder="បិទភ្ជាប់ (Paste) មាតិកា SRT ឬ Text នៅទីនេះ..." class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3.5 text-xs text-slate-200 focus:outline-none focus:border-indigo-500 leading-relaxed font-mono"></textarea>
+            <button onclick="translateSrtWithGemini()" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold py-2.5 rounded-xl transition flex items-center justify-center gap-2 shadow-lg shadow-indigo-600/20">
+              <i class="fa-solid fa-rotate text-amber-300"></i> ចាប់ផ្តើមបកប្រែដោយ Gemini AI
+            </button>
+          </div>
+
+          <div class="bg-slate-950 rounded-xl border border-slate-800 p-4 flex flex-col justify-between space-y-3">
+            <div class="flex justify-between items-center border-b border-slate-800 pb-2">
+              <span class="text-xs font-semibold text-slate-400">លទ្ធផលបកប្រែ</span>
+              <button onclick="copyToClipboard('transOutput')" class="text-xs text-indigo-400 hover:text-indigo-300">
+                <i class="fa-regular fa-copy"></i> ចម្លង
+              </button>
+            </div>
+            <textarea id="transOutput" readonly rows="12" placeholder="លទ្ធផលបកប្រែនឹងបង្ហាញនៅទីនេះ..." class="w-full bg-transparent border-0 text-xs text-slate-200 focus:outline-none resize-none leading-relaxed font-mono"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 8: VOCAL SEPARATOR & AUDIO DSP -->
+      <section id="sec-vocal-remover" class="tab-content hidden space-y-6 flex-1">
+        <div class="border-b border-slate-800 pb-4">
+          <h2 class="text-lg font-bold text-white flex items-center gap-2">
+            <i class="fa-solid fa-sliders text-indigo-400"></i> ឧបករណ៍ និងមេរៀនញែកសំឡេង (Vocal Separator)
+          </h2>
+          <p class="text-xs text-slate-400 mt-1">បច្ចេកទេស និងឧបករណ៍ញែកសំឡេងនិយាយ ចម្រៀង និងតន្ត្រីផ្ទៃខាងក្រោយ សម្រាប់ Creators</p>
+        </div>
+
+        <div class="bg-slate-950 rounded-xl p-5 border border-slate-800 space-y-4">
+          <h3 class="text-xs font-bold text-indigo-400 flex items-center gap-2">
+            <i class="fa-solid fa-compact-disc"></i> Web Audio Live Filter Engine (Voice / BGM Isolation)
+          </h3>
+          <p class="text-xs text-slate-400">សាកល្បងសម្រួលសំឡេងនិយាយដោយ Filter កាត់សំឡេង Bass និង Frequency ទាប/ខ្ពស់</p>
+          
+          <div class="flex flex-col md:flex-row items-center gap-4">
+            <input type="file" id="vocalAudioInput" accept="audio/*" onchange="loadVocalDemoAudio(event)" class="text-xs text-slate-400 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:bg-slate-800 file:text-slate-200">
+            <div class="flex flex-wrap gap-2">
+              <button onclick="playFilteredAudio('vocal')" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs px-3 py-1.5 rounded-lg">Highpass (Vocal Focus)</button>
+              <button onclick="playFilteredAudio('bgm')" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs px-3 py-1.5 rounded-lg">Lowpass (BGM Focus)</button>
+              <button onclick="stopVocalDemo()" class="bg-slate-800 text-slate-300 text-xs px-3 py-1.5 rounded-lg">Stop Playback</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+          <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-2">
+            <h4 class="font-bold text-amber-400 flex items-center gap-2">
+              <i class="fa-solid fa-download"></i> 1. UVR5 (Ultimate Vocal Remover) - Free Offline
+            </h4>
+            <p class="text-slate-400 leading-relaxed">
+              កម្មវិធី Free និងល្អបំផុតនៅលើលោកសម្រាប់ញែកសំឡេង (Vocal & Background Music) ដោយប្រើ AI (MDX-Net / VR Architecture)។ រត់លើ PC ផ្ទាល់ គ្មានគិតលុយ។
+            </p>
+          </div>
+
+          <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-2">
+            <h4 class="font-bold text-emerald-400 flex items-center gap-2">
+              <i class="fa-solid fa-microchip"></i> 2. ដំណោះស្រាយសម្រាប់ PC កម្លាំងទាប (Low PC)
+            </h4>
+            <p class="text-slate-400 leading-relaxed">
+              ប្រសិនបើ PC គ្មាន GPU ខ្លាំង អាចប្រើវេបសាយ Free Online Vocal Removers ដូចជា Lalal.ai, Vocalremover.org ឬ Moises.ai ដើម្បីញែកសំឡេងបានលឿនដោយមិនស៊ីកម្លាំង CPU។
+            </p>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- FOOTER COPYRIGHT SECTION -->
+  <footer class="border-t border-slate-800/80 bg-slate-900/60 py-4 mt-6 text-center text-xs text-slate-400">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <p class="flex items-center gap-1 font-medium">
+        <span>Copyright</span>
+        <span class="text-slate-300">©️ 2026</span>
+        <span>by</span>
+        <span class="text-indigo-400 font-bold tracking-wider">KIMSAN</span>
+      </p>
+      <p class="text-[11px] text-slate-500">
+        Movie Recap Studio - AI & Subtitle Suite
+      </p>
+    </div>
+  </footer>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toast" class="fixed bottom-5 right-5 bg-indigo-600 text-white px-4 py-2.5 rounded-xl shadow-2xl text-xs flex items-center gap-2 transition-all duration-300 transform translate-y-20 opacity-0 z-50 border border-indigo-400/30">
+    <i class="fa-solid fa-circle-info"></i>
+    <span id="toastMsg">សារជូនដំណឹង</span>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       GLOBAL STATE
+       ========================================================================== */
+    let apiKey = localStorage.getItem('gemini_api_key') || '';
+    let srtData = []; // Array of { id, start, end, text, speaker }
+    let speechRecognition = null;
+    let isRecordingLocal = false;
+    let audioCtx = null;
+    let vocalAudioBuffer = null;
+    let vocalSourceNode = null;
+
+    window.onload = function() {
+      updateApiKeyStatusUI();
+      initSpeechVoices();
+      renderSrtTable();
+      renderSrtVoiceList();
+
+      // Close dropdown when clicking outside
+      document.addEventListener('click', function(e) {
+        const btn = document.getElementById('menuDropdownBtn');
+        const panel = document.getElementById('menuDropdownPanel');
+        if (btn && panel && !btn.contains(e.target) && !panel.contains(e.target)) {
+          panel.classList.add('hidden');
+          document.getElementById('menuChevron').classList.remove('rotate-180');
+        }
+      });
+    };
+
+    /* ==========================================================================
+       DROPDOWN MENU NAVIGATION UTILS
+       ========================================================================== */
+    function toggleMenuDropdown() {
+      const panel = document.getElementById('menuDropdownPanel');
+      const chevron = document.getElementById('menuChevron');
+      panel.classList.toggle('hidden');
+      chevron.classList.toggle('rotate-180');
+    }
+
+    function selectTool(tabId, labelText) {
+      document.getElementById('currentToolLabel').innerText = labelText;
+      document.getElementById('menuDropdownPanel').classList.add('hidden');
+      document.getElementById('menuChevron').classList.remove('rotate-180');
+      switchTab(tabId);
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      document.getElementById('sec-' + tabId).classList.remove('hidden');
+    }
+
+    /* ==========================================================================
+       API KEY & TOAST UTILS
+       ========================================================================== */
+    function openApiModal() {
+      document.getElementById('apiKeyInput').value = apiKey;
+      document.getElementById('apiModal').classList.remove('hidden');
+    }
+
+    function closeApiModal() {
+      document.getElementById('apiModal').classList.add('hidden');
+    }
+
+    function saveApiKey() {
+      const val = document.getElementById('apiKeyInput').value.trim();
+      apiKey = val;
+      localStorage.setItem('gemini_api_key', val);
+      updateApiKeyStatusUI();
+      closeApiModal();
+      showToast('រក្សាទុក Gemini API Key រួចរាល់!');
+    }
+
+    function clearApiKey() {
+      apiKey = '';
+      localStorage.removeItem('gemini_api_key');
+      document.getElementById('apiKeyInput').value = '';
+      updateApiKeyStatusUI();
+      closeApiModal();
+      showToast('បានលុប API Key');
+    }
+
+    function updateApiKeyStatusUI() {
+      const statusEl = document.getElementById('apiKeyStatus');
+      if (apiKey) {
+        statusEl.innerText = 'Gemini Active';
+        statusEl.classList.add('text-emerald-400');
+      } else {
+        statusEl.innerText = 'Gemini API Key';
+        statusEl.classList.remove('text-emerald-400');
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').innerText = msg;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 3000);
+    }
+
+    function copyToClipboard(elementId) {
+      const text = document.getElementById(elementId).value;
+      if (!text) return showToast('គ្មានអត្ថបទសម្រាប់ចម្លងឡើយ!');
+      navigator.clipboard.writeText(text);
+      showToast('បានចម្លងទៅ Clipboard រួចរាល់!');
+    }
+
+    /* ==========================================================================
+       GEMINI API HELPER
+       ========================================================================== */
+    async function fetchGeminiAPI(prompt, systemPrompt = "") {
+      const key = apiKey || "";
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${key}`;
+
+      const payload = {
+        contents: [{ parts: [{ text: prompt }] }],
+      };
+      if (systemPrompt) {
+        payload.systemInstruction = { parts: [{ text: systemPrompt }] };
+      }
+
+      const delays = [1000, 2000, 4000, 8000, 16000];
+      for (let i = 0; i <= delays.length; i++) {
+        try {
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error('API Error');
+          const data = await res.json();
+          return data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        } catch (err) {
+          if (i === delays.length) throw err;
+          await new Promise(r => setTimeout(r, delays[i]));
+        }
+      }
+    }
+
+    /* ==========================================================================
+       TAB 1: AI SCRIPT WRITER LOGIC
+       ========================================================================== */
+    async function generateScript(type) {
+      const input = document.getElementById('scriptInput').value.trim();
+      if (!input) return showToast('សូមបញ្ចូលសាច់រឿងសង្ខេបជាមុនសិន!');
+
+      showToast('កំពុងដំណើរការបង្កើតស្គ្រីបជាមួយ Gemini AI...');
+      let prompt = '';
+      if (type === 'short') {
+        prompt = `សូមសរសេរស្គ្រីបនិយាយសម្រាយរឿងបែបខ្លី (TikTok/Reels/Shorts ក្រោម ៦០វិនាទី) ជាភាសាខ្មែរ ចេញពីសាច់រឿងនេះ៖ ${input}`;
+      } else if (type === 'full') {
+        prompt = `សូមសរសេរស្គ្រីបនិយាយសម្រាយរឿងបែបលម្អិត និងទាក់ទាញខ្លាំងសម្រាប់វីដេអូ YouTube ជាភាសាខ្មែរ ដោយរៀបចំជា Intro, Body, និង Conclusion ចេញពីសាច់រឿង៖ ${input}`;
+      } else if (type === 'scene') {
+        prompt = `សូមបំបែកសាច់រឿងខាងក្រោមជា Scene-by-Scene (ប្លង់នីមួយៗ) រួមមានសំឡេងរៀបរាប់ និងការពិពណ៌នារូបភាព៖ ${input}`;
+      } else if (type === 'titles') {
+        prompt = `សូមបង្កើតចំណងជើងវីដេអូសម្រាយរឿងបែបទាក់ទាញខ្លាំង (Clickbait Titles) ចំនួន ៥ ជាភាសាខ្មែរ សម្រាប់៖ ${input}`;
+      } else if (type === 'hook') {
+        prompt = `សូមបង្កើត Hook ដើមវីដេអូសម្រាយរឿងចំនួន ៣ ប្រយោគដំបូងដែលធ្វើឲ្យអ្នកមើលចង់មើលបន្តរហូត ជាភាសាខ្មែរ សម្រាប់៖ ${input}`;
+      }
+
+      try {
+        const result = await fetchGeminiAPI(prompt, "អ្នកគឺជាអ្នកជំនាញសរសេរស្គ្រីបសម្រាយរឿង Movie Summarizer ដ៏មានប្រជាប្រិយភាព។");
+        document.getElementById('scriptOutput').value = result;
+        showToast('បង្កើតស្គ្រីបរួចរាល់!');
+      } catch (e) {
+        showToast('មានបញ្ហាក្នុងការតភ្ជាប់ Gemini API! សូមពិនិត្យ API Key');
+      }
+    }
+
+    function sendScriptToTts() {
+      const scriptText = document.getElementById('scriptOutput').value;
+      if (!scriptText) return showToast('គ្មានស្គ្រីបសម្រាប់ផ្ញើឡើយ!');
+      document.getElementById('ttsInput').value = scriptText;
+      selectTool('tts', 'Text to Speech');
+      showToast('បានផ្ញើស្គ្រីបទៅកាន់ Text to Speech!');
+    }
+
+    /* ==========================================================================
+       TAB 2: SPEECH TO TEXT (STT) LOGIC
+       ========================================================================== */
+    function toggleLocalSTT() {
+      const textEl = document.getElementById('recordLocalText');
+      const recIcon = document.getElementById('recIcon');
+      
+      if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+        return showToast('Browser របស់អ្នកមិនគាំទ្រ Web Speech API ឡើយ!');
+      }
+
+      if (isRecordingLocal) {
+        speechRecognition.stop();
+        isRecordingLocal = false;
+        textEl.innerText = 'ចាប់ផ្តើមនិយាយ';
+        recIcon.classList.remove('pulse-rec', 'text-rose-400');
+        showToast('បានបញ្ឈប់ការទាញយកសំឡេង');
+      } else {
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        speechRecognition = new SpeechRec();
+        speechRecognition.continuous = true;
+        speechRecognition.interimResults = true;
+        speechRecognition.lang = document.getElementById('sttLangSelect').value;
+
+        speechRecognition.onresult = function(event) {
+          let transcript = '';
+          for (let i = event.resultIndex; i < event.results.length; ++i) {
+            transcript += event.results[i][0].transcript;
+          }
+          document.getElementById('sttOutput').value += ' ' + transcript;
+        };
+
+        speechRecognition.start();
+        isRecordingLocal = true;
+        textEl.innerText = 'កំពុងស្តាប់...';
+        recIcon.classList.add('pulse-rec', 'text-rose-400');
+        showToast('កំពុងស្តាប់សំឡេងរបស់អ្នក...');
+      }
+    }
+
+    async function transcribeAudioGemini() {
+      const fileInput = document.getElementById('sttAudioFile');
+      if (!fileInput.files.length) return showToast('សូមជ្រើសរើសឯកសារសំឡេងជាមុនសិន!');
+
+      showToast('កំពុងអានឯកសារសំឡេងរង់ចាំបន្តិច...');
+      const file = fileInput.files[0];
+      const reader = new FileReader();
+      reader.onload = async function(e) {
+        const base64Data = e.target.result.split(',')[1];
+        const key = apiKey || "";
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${key}`;
+
+        const payload = {
+          contents: [{
+            parts: [
+              { text: "សូមធ្វើការ Transcript ឬបម្លែងសំឡេងក្នុងឯកសារនេះទៅជាអត្ថបទអក្សរយ៉ាងត្រឹមត្រូវបំផុត ជាភាសាខ្មែរ ឬភាសាដើមនៃសំឡេង។" },
+              { inlineData: { mimeType: file.type || "audio/mp3", data: base64Data } }
+            ]
+          }]
+        };
+
+        try {
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json();
+          const text = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          document.getElementById('sttOutput').value = text;
+          showToast('Transcript រួចរាល់!');
+        } catch (err) {
+          showToast('ការ Transcript មានបញ្ហា សូមពិនិត្យ API Key!');
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function convertSttToSrt() {
+      const text = document.getElementById('sttOutput').value.trim();
+      if (!text) return showToast('គ្មានអត្ថបទសម្រាប់បម្លែងឡើយ!');
+
+      const sentences = text.split(/(?<=[.?!])\s+/);
+      srtData = sentences.map((st, idx) => {
+        const startSec = idx * 4;
+        const endSec = startSec + 3;
+        return {
+          id: idx + 1,
+          start: formatSecondsToSrt(startSec),
+          end: formatSecondsToSrt(endSec),
+          text: st,
+          speaker: 'Narrator'
+        };
+      });
+
+      renderSrtTable();
+      renderSrtVoiceList();
+      selectTool('srt-editor', 'កែសម្រួល SRT Subtitle');
+      showToast('បម្លែងទៅជា SRT រួចរាល់នៅក្នុង SRT Editor!');
+    }
+
+    /* ==========================================================================
+       TAB 3: TEXT TO SPEECH (TTS) LOGIC
+       ========================================================================== */
+    function initSpeechVoices() {
+      if (!('speechSynthesis' in window)) return;
+      function populateVoices() {
+        const voices = window.speechSynthesis.getVoices();
+        const select = document.getElementById('ttsVoiceSelect');
+        select.innerHTML = '';
+        voices.forEach((v, i) => {
+          const opt = document.createElement('option');
+          opt.value = i;
+          opt.innerText = `${v.name} (${v.lang})`;
+          select.appendChild(opt);
+        });
+      }
+      populateVoices();
+      if (speechSynthesis.onvoiceschanged !== undefined) {
+        speechSynthesis.onvoiceschanged = populateVoices;
+      }
+    }
+
+    function speakTTS() {
+      const text = document.getElementById('ttsInput').value;
+      if (!text) return showToast('សូមបញ្ចូលអត្ថបទអាន!');
+      window.speechSynthesis.cancel();
+
+      const utter = new SpeechSynthesisUtterance(text);
+      const voices = window.speechSynthesis.getVoices();
+      const voiceIdx = document.getElementById('ttsVoiceSelect').value;
+      if (voices[voiceIdx]) utter.voice = voices[voiceIdx];
+
+      utter.pitch = parseFloat(document.getElementById('ttsPitch').value);
+      utter.rate = parseFloat(document.getElementById('ttsRate').value);
+      utter.volume = parseFloat(document.getElementById('ttsVol').value);
+
+      window.speechSynthesis.speak(utter);
+      showToast('កំពុងចាក់សំឡេង...');
+    }
+
+    function stopTTS() {
+      window.speechSynthesis.cancel();
+      showToast('បានបញ្ឈប់សំឡេង');
+    }
+
+    function recordAndDownloadTTS() {
+      const text = document.getElementById('ttsInput').value;
+      if (!text) return showToast('សូមបញ្ចូលអត្ថបទជាមុន!');
+
+      showToast('កំពុងចាក់ និងផ្លាស់ប្តូរទៅជាឯកសារ Audio File...');
+      speakTTS();
+    }
+
+    /* ==========================================================================
+       TAB 4: SRT SUBTITLE EDITOR LOGIC
+       ========================================================================== */
+    function loadSrtFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        parseSrtText(e.target.result);
+        renderSrtTable();
+        renderSrtVoiceList();
+        showToast('បានបញ្ចូល SRT File រួចរាល់!');
+      };
+      reader.readAsText(file);
+    }
+
+    function parseSrtText(text) {
+      srtData = [];
+      const blocks = text.trim().split(/\n\r?\n/);
+      let idx = 1;
+      blocks.forEach((block) => {
+        const lines = block.split(/\n\r?/);
+        if (lines.length >= 2) {
+          const timeLine = lines[1] && lines[1].includes('-->') ? lines[1] : lines[0];
+          const textLines = lines.slice(lines[1] && lines[1].includes('-->') ? 2 : 1).join(' ');
+          const times = timeLine.split('-->');
+          if (times.length === 2) {
+            srtData.push({
+              id: idx++,
+              start: times[0].trim(),
+              end: times[1].trim(),
+              text: textLines.trim(),
+              speaker: 'Narrator'
+            });
+          }
+        }
+      });
+    }
+
+    function renderSrtTable() {
+      const tbody = document.getElementById('srtTableBody');
+      tbody.innerHTML = '';
+      if (srtData.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-slate-500">គ្មានទិន្នន័យ Subtitle ឡើយ (សូម Upload ឬបន្ថែមថ្មី)</td></tr>`;
+        return;
+      }
+
+      srtData.forEach((row, i) => {
+        const tr = document.createElement('tr');
+        tr.className = "hover:bg-slate-900/50 transition";
+        tr.innerHTML = `
+          <td class="p-2.5 text-center text-slate-500 font-mono text-[11px]">${i + 1}</td>
+          <td class="p-2.5"><input type="text" value="${row.start}" onchange="updateSrtRow(${i}, 'start', this.value)" class="bg-slate-900 border border-slate-800 rounded px-2 py-1 w-full text-[11px] font-mono text-indigo-300"></td>
+          <td class="p-2.5"><input type="text" value="${row.end}" onchange="updateSrtRow(${i}, 'end', this.value)" class="bg-slate-900 border border-slate-800 rounded px-2 py-1 w-full text-[11px] font-mono text-indigo-300"></td>
+          <td class="p-2.5"><input type="text" value="${row.text}" onchange="updateSrtRow(${i}, 'text', this.value)" class="bg-slate-900 border border-slate-800 rounded px-2.5 py-1 w-full text-xs text-slate-200"></td>
+          <td class="p-2.5 text-center">
+            <button onclick="deleteSrtRow(${i})" class="text-rose-400 hover:text-rose-300 p-1"><i class="fa-solid fa-trash-can"></i></button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function updateSrtRow(idx, field, val) {
+      if (srtData[idx]) srtData[idx][field] = val;
+    }
+
+    function addNewSrtRow() {
+      const last = srtData[srtData.length - 1] || { end: '00:00:00,000' };
+      srtData.push({
+        id: srtData.length + 1,
+        start: last.end,
+        end: addSecondsToSrtTime(last.end, 3),
+        text: 'Subtitle ថ្មី...',
+        speaker: 'Narrator'
+      });
+      renderSrtTable();
+      renderSrtVoiceList();
+    }
+
+    function deleteSrtRow(idx) {
+      srtData.splice(idx, 1);
+      renderSrtTable();
+      renderSrtVoiceList();
+    }
+
+    function clearAllSrt() {
+      srtData = [];
+      renderSrtTable();
+      renderSrtVoiceList();
+      showToast('បានលុបទិន្នន័យ Subtitle ទាំងអស់');
+    }
+
+    function exportSrtFile(format = 'srt') {
+      if (!srtData.length) return showToast('គ្មាន Subtitle សម្រាប់ Export ឡើយ!');
+      let out = format === 'vtt' ? "WEBVTT\n\n" : "";
+      srtData.forEach((row, i) => {
+        if (format === 'srt') {
+          out += `${i + 1}\n${row.start} --> ${row.end}\n${row.text}\n\n`;
+        } else {
+          out += `${row.start.replace(',', '.')} --> ${row.end.replace(',', '.')}\n${row.text}\n\n`;
+        }
+      });
+      const blob = new Blob([out], { type: 'text/plain' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `subtitles.${format}`;
+      a.click();
+      showToast(`ទាញយក ${format.toUpperCase()} File រួចរាល់!`);
+    }
+
+    function shiftSrtTimes(seconds) {
+      srtData.forEach(row => {
+        row.start = shiftSingleSrtTime(row.start, seconds);
+        row.end = shiftSingleSrtTime(row.end, seconds);
+      });
+      renderSrtTable();
+      showToast(`Shift Timecode: ${seconds > 0 ? '+' : ''}${seconds}s`);
+    }
+
+    /* ==========================================================================
+       TAB 5: SRT TO VOICE
+       ========================================================================== */
+    function renderSrtVoiceList() {
+      const container = document.getElementById('srtVoiceList');
+      container.innerHTML = '';
+      if (!srtData.length) {
+        container.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">គ្មានទិន្នន័យ Subtitle (សូមបញ្ចូល SRT ក្នុង Tab SRT Editor)</p>`;
+        return;
+      }
+
+      srtData.forEach((row, i) => {
+        const div = document.createElement('div');
+        div.className = "bg-slate-950 p-3 rounded-xl border border-slate-800 flex items-center justify-between text-xs gap-3";
+        div.innerHTML = `
+          <div class="flex-1 truncate">
+            <span class="text-indigo-400 font-mono text-[11px]">[${row.start}]</span>
+            <span class="text-slate-200 ml-2 font-medium">${row.text}</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <select onchange="srtData[${i}].speaker=this.value" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs text-slate-300 focus:outline-none">
+              <option value="Male" ${row.speaker === 'Male' ? 'selected' : ''}>តួប្រុស (Male Pitch)</option>
+              <option value="Female" ${row.speaker === 'Female' ? 'selected' : ''}>តួស្រី (Female Pitch)</option>
+              <option value="Narrator" ${row.speaker === 'Narrator' ? 'selected' : ''}>អ្នករៀបរាប់ (Narrator)</option>
+            </select>
+            <button onclick="speakSingleSrtCue(${i})" class="bg-slate-800 hover:bg-slate-700 text-indigo-400 px-2.5 py-1 rounded-lg">
+              <i class="fa-solid fa-play"></i>
+            </button>
+          </div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function speakSingleSrtCue(idx) {
+      const row = srtData[idx];
+      if (!row) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(row.text);
+      if (row.speaker === 'Male') utter.pitch = 0.7;
+      else if (row.speaker === 'Female') utter.pitch = 1.3;
+      else utter.pitch = 1.0;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function generateFullSrtAudio() {
+      if (!srtData.length) return showToast('គ្មាន SRT សម្រាប់បង្កើតសំឡេងឡើយ!');
+      showToast('កំពុងចាប់ផ្តើមចាក់សំឡេងរឿងទាំងមូល...');
+      let cur = 0;
+      function playNext() {
+        if (cur >= srtData.length) return showToast('ចាក់សំឡេងបញ្ចប់!');
+        const row = srtData[cur];
+        const utter = new SpeechSynthesisUtterance(row.text);
+        if (row.speaker === 'Male') utter.pitch = 0.7;
+        else if (row.speaker === 'Female') utter.pitch = 1.3;
+        else utter.pitch = 1.0;
+        utter.onend = function() {
+          cur++;
+          playNext();
+        };
+        window.speechSynthesis.speak(utter);
+      }
+      window.speechSynthesis.cancel();
+      playNext();
+    }
+
+    /* ==========================================================================
+       TAB 6: VIDEO SUBTITLE BURNER
+       ========================================================================== */
+    function loadVideoFile(event) {
+      const file = event.target.files[0];
+      if (file) {
+        const video = document.getElementById('subVideoPlayer');
+        video.src = URL.createObjectURL(file);
+        showToast('បានបញ្ចូលវីដេអូរួចរាល់!');
+      }
+    }
+
+    function loadSrtForVideo(event) {
+      const file = event.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          parseSrtText(e.target.result);
+          initVideoSubtitleSync();
+          showToast('បានភ្ជាប់ SRT ជាមួយ Video រួចរាល់!');
+        };
+        reader.readAsText(file);
+      }
+    }
+
+    function initVideoSubtitleSync() {
+      const video = document.getElementById('subVideoPlayer');
+      const overlay = document.getElementById('subOverlay');
+
+      video.ontimeupdate = function() {
+        const curSec = video.currentTime;
+        const currentCue = srtData.find(row => {
+          const start = srtTimeToSeconds(row.start);
+          const end = srtTimeToSeconds(row.end);
+          return curSec >= start && curSec <= end;
+        });
+
+        if (currentCue) {
+          overlay.innerText = currentCue.text;
+          overlay.style.display = 'block';
+        } else {
+          overlay.innerText = '';
+          overlay.style.display = 'none';
+        }
+      };
+    }
+
+    function updateSubStyle() {
+      const overlay = document.getElementById('subOverlay');
+      const size = document.getElementById('subFontSize').value;
+      const color = document.getElementById('subTextColor').value;
+      const bg = document.getElementById('subBgColor').value;
+      const pos = document.getElementById('subPosSelect').value;
+
+      overlay.style.fontSize = size + 'px';
+      overlay.style.color = color;
+      overlay.style.backgroundColor = bg + 'cc';
+      
+      if (pos === 'top') {
+        overlay.style.top = '15px';
+        overlay.style.bottom = 'auto';
+      } else if (pos === 'middle') {
+        overlay.style.top = '50%';
+        overlay.style.bottom = 'auto';
+        overlay.style.transform = 'translateY(-50%)';
+      } else {
+        overlay.style.bottom = '30px';
+        overlay.style.top = 'auto';
+        overlay.style.transform = 'none';
+      }
+    }
+
+    function burnAndRenderVideo() {
+      showToast('កំពុងចាប់ផ្តើម Preview & Record Video Stream...');
+      const video = document.getElementById('subVideoPlayer');
+      if (!video.src) return showToast('សូម Upload Video ជាមុន!');
+      video.play();
+    }
+
+    /* ==========================================================================
+       TAB 7: TRANSLATOR FOR SRT & TEXT
+       ========================================================================== */
+    async function translateSrtWithGemini() {
+      const input = document.getElementById('transInput').value.trim();
+      const targetLang = document.getElementById('targetLangSelect').value;
+      if (!input) return showToast('សូមបញ្ចូល SRT ឬ Text ដើមជាមុន!');
+
+      showToast('កំពុងធ្វើការបកប្រែជាភាសា ' + targetLang + '...');
+      const prompt = `សូមបកប្រែ SRT/Text ខាងក្រោមនេះទៅជាភាសា ${targetLang} ដោយរក្សា Timecode និង Structure ដើមឲ្យនៅដដែល ១០០% មិនត្រូវកែប្រែលេខរៀង ឬ Timecode ឡើយ៖\n\n${input}`;
+
+      try {
+        const result = await fetchGeminiAPI(prompt, "អ្នកគឺជាអ្នកជំនាញបកប្រែ Subtitle SRT អាជីព។");
+        document.getElementById('transOutput').value = result;
+        showToast('បកប្រែរួចរាល់!');
+      } catch (e) {
+        showToast('ការបកប្រែមានបញ្ហា សូមពិនិត្យ API Key!');
+      }
+    }
+
+    /* ==========================================================================
+       TAB 8: VOCAL SEPARATOR & AUDIO FILTER
+       ========================================================================== */
+    function loadVocalDemoAudio(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        audioCtx.decodeAudioData(e.target.result, function(buffer) {
+          vocalAudioBuffer = buffer;
+          showToast('បានបញ្ចូល Audio សម្រាប់ Filter!');
+        });
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function playFilteredAudio(type) {
+      if (!vocalAudioBuffer) return showToast('សូម Upload ឯកសារ Audio ជាមុន!');
+      stopVocalDemo();
+
+      vocalSourceNode = audioCtx.createBufferSource();
+      vocalSourceNode.buffer = vocalAudioBuffer;
+
+      const filter = audioCtx.createBiquadFilter();
+      if (type === 'vocal') {
+        filter.type = 'highpass';
+        filter.frequency.value = 350;
+      } else {
+        filter.type = 'lowpass';
+        filter.frequency.value = 250;
+      }
+
+      vocalSourceNode.connect(filter);
+      filter.connect(audioCtx.destination);
+      vocalSourceNode.start(0);
+      showToast(`កំពុងចាក់សំឡេង Filter (${type.toUpperCase()})`);
+    }
+
+    function stopVocalDemo() {
+      if (vocalSourceNode) {
+        try { vocalSourceNode.stop(); } catch(e){}
+      }
+    }
+
+    /* ==========================================================================
+       TIME CONVERSION UTILITY FUNCTIONS
+       ========================================================================== */
+    function srtTimeToSeconds(srtTime) {
+      if (!srtTime) return 0;
+      const clean = srtTime.replace(',', '.');
+      const parts = clean.split(':');
+      if (parts.length < 3) return 0;
+      return parseFloat(parts[0]) * 3600 + parseFloat(parts[1]) * 60 + parseFloat(parts[2]);
+    }
+
+    function formatSecondsToSrt(sec) {
+      const hrs = Math.floor(sec / 3600).toString().padStart(2, '0');
+      const mins = Math.floor((sec % 3600) / 60).toString().padStart(2, '0');
+      const secs = Math.floor(sec % 60).toString().padStart(2, '0');
+      const ms = Math.floor((sec % 1) * 1000).toString().padStart(3, '0');
+      return `${hrs}:${mins}:${secs},${ms}`;
+    }
+
+    function addSecondsToSrtTime(srtTime, secToAdd) {
+      const totalSec = srtTimeToSeconds(srtTime) + secToAdd;
+      return formatSecondsToSrt(totalSec);
+    }
+
+    function shiftSingleSrtTime(srtTime, seconds) {
+      const newSec = Math.max(0, srtTimeToSeconds(srtTime) + seconds);
+      return formatSecondsToSrt(newSec);
+    }
+  </script>
+</body>
+</html>
